@@ -119,14 +119,9 @@ onMounted(() => {
         <div class="act-right">
           <div class="section-title">添加客服 · 体验 / 购买</div>
           <div class="qr-card">
-            <p class="note center mb8">需要<strong>体验码</strong>或<strong>正式授权</strong>？鼠标移入下方区域查看客服微信二维码。</p>
-            <div class="qr-hover" tabindex="0" title="鼠标移入显示二维码">
-              <div class="qr-placeholder">
-                <span class="qr-icon">微信</span>
-                <span>鼠标移入显示二维码</span>
-                <span class="qr-sub">扫码添加客服 · 体验 / 购买</span>
-              </div>
-              <img :src="wechatQr" alt="客服微信二维码" class="qr-img" />
+            <p class="note center mb8">需要<strong>体验码</strong>或<strong>正式授权</strong>？扫码添加客服微信。</p>
+            <div class="qr-always" title="扫码添加客服 · 体验 / 购买">
+              <img :src="wechatQr" alt="客服微信二维码" />
             </div>
           </div>
         </div>
@@ -175,30 +170,14 @@ onMounted(() => {
 }
 .qr-card .note { color: var(--muted); }
 .qr-card .note strong { color: var(--cyan); font-weight: 700; }
-.qr-hover {
-  position: relative; width: 100%; max-width: 240px; margin: 0 auto;
-  aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; cursor: pointer;
-  border: 1px dashed rgba(90, 170, 255, .35); background: rgba(4, 20, 42, .7);
+.qr-always {
+  width: 200px; height: 200px; aspect-ratio: 1 / 1; box-sizing: border-box;
+  margin: 0 auto; padding: 8px; border-radius: 8px; overflow: hidden;
+  background: rgba(255, 255, 255, .96); border: 1px solid var(--line);
 }
-.qr-placeholder {
-  position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 8px;
-  color: var(--muted); font-size: 13px; transition: opacity .2s ease;
+.qr-always img {
+  width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 4px;
 }
-.qr-placeholder .qr-icon {
-  width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center;
-  background: linear-gradient(135deg, rgba(63, 211, 255, .25), rgba(47, 124, 246, .2));
-  border: 1px solid rgba(63, 211, 255, .45); color: var(--cyan); font-size: 12px; font-weight: 700;
-}
-.qr-placeholder .qr-sub { font-size: 11.5px; opacity: .8; }
-.qr-img {
-  width: 100%; height: 100%; object-fit: cover; display: block;
-  opacity: 0; transition: opacity .2s ease; background: #fff;
-}
-.qr-hover:hover .qr-placeholder,
-.qr-hover:focus-within .qr-placeholder { opacity: 0; pointer-events: none; }
-.qr-hover:hover .qr-img,
-.qr-hover:focus-within .qr-img { opacity: 1; }
 @media (max-width: 720px) {
   .activation-body { grid-template-columns: 1fr; }
 }

@@ -70,28 +70,43 @@ function contractsOf(x) {
             <span v-if="x.blacklist" class="tag-cell tag-red">黑名单</span>
           </div>
         </div>
-        <div class="ec-stats">
+        <div v-if="mode !== 'project'" class="ec-stats">
           <div><label>关联合同</label><b>{{ stat(x.id).contractCount || 0 }} 份</b></div>
-          <div v-if="mode !== 'project'"><label>合同金额</label><b>¥{{ formatMoney(stat(x.id).amount) }}</b></div>
-          <template v-if="mode === 'project'">
-            <div><label>收入合同</label><b class="cyan">¥{{ formatMoney(stat(x.id).receiveAmount) }}</b></div>
-            <div><label>已收</label><b class="green">¥{{ formatMoney(stat(x.id).received) }}</b></div>
-            <div><label>未收</label><b class="amber">¥{{ formatMoney(stat(x.id).remainIn) }}</b></div>
-            <div><label>支出合同</label><b class="red">¥{{ formatMoney(stat(x.id).payAmount) }}</b></div>
-            <div><label>已付</label><b class="green">¥{{ formatMoney(stat(x.id).paid) }}</b></div>
-            <div><label>未付</label><b class="amber">¥{{ formatMoney(stat(x.id).remainOut) }}</b></div>
-            <div><label>合同净额</label><b>¥{{ formatMoney(stat(x.id).netAmount) }}</b></div>
-          </template>
+          <div><label>合同金额</label><b>¥{{ formatMoney(stat(x.id).amount) }}</b></div>
+        </div>
+        <div v-else class="ec-fund">
+          <div class="ec-fund-top">
+            <div><label>关联合同</label><b>{{ stat(x.id).contractCount || 0 }} 份</b></div>
+            <div><label>合同净额</label><b class="cyan">¥{{ formatMoney(stat(x.id).netAmount) }}</b></div>
+            <div class="ec-dates">{{ x.start_date || '—' }} ~ {{ x.end_date || '—' }}</div>
+          </div>
+          <div class="ec-fund-grid">
+            <div class="ec-fund-group in">
+              <div class="ec-fund-label">收入</div>
+              <div class="ec-fund-row">
+                <div><label>收入合同</label><b class="cyan">¥{{ formatMoney(stat(x.id).receiveAmount) }}</b></div>
+                <div><label>已收</label><b class="green">¥{{ formatMoney(stat(x.id).received) }}</b></div>
+                <div><label>未收</label><b class="amber">¥{{ formatMoney(stat(x.id).remainIn) }}</b></div>
+              </div>
+            </div>
+            <div class="ec-fund-group out">
+              <div class="ec-fund-label">支出</div>
+              <div class="ec-fund-row">
+                <div><label>支出合同</label><b class="red">¥{{ formatMoney(stat(x.id).payAmount) }}</b></div>
+                <div><label>已付</label><b class="green">¥{{ formatMoney(stat(x.id).paid) }}</b></div>
+                <div><label>未付</label><b class="amber">¥{{ formatMoney(stat(x.id).remainOut) }}</b></div>
+              </div>
+            </div>
+          </div>
         </div>
         <div v-if="mode === 'party'" class="ec-fields">
           <div>联系人 {{ x.contact || '—' }} · {{ mask ? maskValue(x.phone, 4) : x.phone }}</div>
           <div>开户行 {{ x.bank || '—' }} · 账号 {{ mask ? maskValue(x.account, 4) : x.account }}</div>
         </div>
-        <div v-if="mode === 'project'" class="ec-fields">
-          <div>{{ x.start_date || '—' }} ~ {{ x.end_date || '—' }}</div>
-        </div>
         <div class="ec-contracts">
-          <span v-for="c in contractsOf(x).slice(0,6)" :key="c.id" class="tag-cell tag-gray" style="margin:2px 4px 0 0">{{ c.contract_no }}</span>
+          <div class="ec-chips">
+            <span v-for="c in contractsOf(x).slice(0,6)" :key="c.id" class="tag-cell tag-gray">{{ c.contract_no }}</span>
+          </div>
           <div v-if="mode === 'project'" class="ec-quick-links">
             <button class="link-btn" @click="emit('view-in-ledger', x)">在台账中查看</button>
             <button class="link-btn" @click="emit('view-in-board', x)">在看板中查看</button>

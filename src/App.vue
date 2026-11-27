@@ -222,8 +222,19 @@ function onActivated(s) {
   licenseDialog.value = false
   toast('激活成功，感谢您的支持', 'success')
 }
-/** 手动打开授权页（试用期内查看/购买授权） */
+/** 手动打开授权页（设置内 / 顶部状态入口） */
 function openLicenseDialog() { licenseDialog.value = true }
+/** 顶部授权状态文案（对齐 IT-AMS） */
+const licenseChipLabel = computed(() => {
+  const s = licenseInfo.value
+  if (!s) return '授权状态'
+  if (s.inTrial) return `试用剩余 ${s.trial?.daysLeft ?? '—'} 天`
+  if (s.offline) return s.license?.planLabel ? `${s.license.planLabel}·离线` : '已授权·离线'
+  return s.license?.planLabel || '已授权'
+})
+function onLicenseChanged(s) {
+  if (s) licenseInfo.value = s
+}
 
 onMounted(async () => {
   tick(); timer = setInterval(tick, 1000)
@@ -390,8 +401,14 @@ async function onDataCleared() {
           <h1>合同管理系统</h1>
         </div>
         <div class="top-status">
-          <button v-if="licenseInfo?.inTrial" class="trial-chip" @click="openLicenseDialog" title="查看授权 / 购买正式版">
-            试用剩余 {{ licenseInfo.trial?.daysLeft }} 天
+          <button
+            class="service-chip"
+            :class="{ 'trial-chip': licenseInfo?.inTrial }"
+            title="查看授权状态"
+            @click="dialog = { name: 'settings', payload: { tab: 'license' } }"
+          >
+            <span class="dot" :class="{ off: !licenseInfo?.activated }"></span>
+            {{ licenseChipLabel }}
           </button>
           <span class="online"><span class="dot"></span>本机数据已连接</span>
           <span class="clock">{{ clock }}</span>
@@ -550,7 +567,8 @@ async function onDataCleared() {
       :projects="projects" :parties="parties" :contracts="contracts" :dict-types="dictTypes"
       :dict-categories="dictCategories" @saved="saved" @close="dialog = null" />
     <SettingsDialog v-if="dialog?.name === 'settings'" :settings="settings" :initial-tab="dialog.payload?.tab || 'dict'"
-      :role="role" @saved="onSettingsSaved" @cleared="onDataCleared" @close="dialog = null" />
+      :role="role" @saved="onSettingsSaved" @cleared="onDataCleared" @close="dialog = null"
+      @open-license="openLicenseDialog" @license-changed="onLicenseChanged" />
     <ImportDialog v-if="dialog?.name === 'import'" @imported="load" @close="dialog = null" />
     <ConfirmDialog v-if="dialog?.name === 'delete'" title="删除合同" danger
       :message="`确定删除【${dialog.payload.row.contract_no}】${dialog.payload.row.title}？合同将移入回收站，附件文件保留、30 天内可原样恢复；只有「彻底删除」才会移除附件。`"

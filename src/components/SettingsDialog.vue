@@ -1,16 +1,17 @@
 <script setup>
-import { ref, reactive, watch, computed } from 'vue'
-import { api, isDesktop, setSession, getCurrentUser } from '../api'
+import { ref, reactive, watch, computed, onMounted } from 'vue'
+import { api, isDesktop, setSession, getCurrentUser, licenseApi } from '../api'
 import { toast } from '../utils'
 import ChangePassword from './ChangePassword.vue'
 import ServicePanel from './ServicePanel.vue'
+import localWechatQr from '../assets/wechat-cs.png'
 
 const props = defineProps({
   settings: { type: Object, default: () => ({}) },
   initialTab: { type: String, default: 'dict' },
   role: { type: String, default: 'admin' },
 })
-const emit = defineEmits(['close', 'saved', 'cleared'])
+const emit = defineEmits(['close', 'saved', 'cleared', 'open-license', 'license-changed'])
 
 // V1.2（4.11）：只读客户只能改自己的密码
 const isViewer = computed(() => props.role === 'viewer')
@@ -21,8 +22,11 @@ const visibleTabs = computed(() => isViewer.value
       { k: 'dict', l: '合同类型' }, { k: 'category', l: '费用分类' }, { k: 'code', l: '编号与金额' },
       { k: 'approval', l: '审批阈值' }, { k: 'remind', l: '提醒与归档' },
       { k: 'security', l: '脱敏设置' }, { k: 'labels', l: '显示文案' }, { k: 'password', l: '修改密码' },
-      ...(props.role === 'admin' ? [{ k: 'service', l: '局域网服务' }, { k: 'data', l: '数据管理' }] : []),
+      ...(props.role === 'admin' ? [{ k: 'service', l: '局域网服务' }, { k: 'data', l: '数据管理' }, { k: 'license', l: '授权激活' }] : []),
     ])
+const lic = ref(null)
+const licBusy = ref(false)
+const WECHAT_QR = localWechatQr
 // 清空数据二次确认（危险操作：需勾选同意 + 输入"清空"）
 const clearDialog = ref(false)
 const clearAgree = ref(false)
@@ -57,7 +61,24 @@ async function loadDicts() {
 async function loadCategories() {
   try { const d = await api.dictCategories(); categories.value = d.list || [] } catch (e) { toast(e.message, 'error') }
 }
-watch(tab, (t) => { if (t === 'dict') loadDicts(); if (t === 'category') loadCategories() }, { immediate: true })
+async function loadLicense() {
+  licBusy.value = true
+  try {
+    lic.value = await licenseApi.status()
+    emit('license-changed', lic.value)
+  } catch (e) { toast(e.message, 'error') }
+  finally { licBusy.value = false }
+}
+function fmtLicTime(v) {
+  if (!v) return '永久'
+  try { return new Date(v).toLocaleString('zh-CN', { hour12: false }) } catch (_) { return String(v) }
+}
+watch(tab, (t) => {
+  if (t === 'dict') loadDicts()
+  if (t === 'category') loadCategories()
+  if (t === 'license') loadLicense()
+}, { immediate: true })
+onMounted(() => { if (tab.value === 'license') loadLicense() })
 
 async function addDict() {
   if (!newDict.value.name.trim()) { toast('请输入类型名称', 'error'); return }
@@ -280,11 +301,40 @@ function toggleRemind(d) {
               <button class="btn danger sm" @click="openClearDialog">清空数据</button>
             </div>
           </div>
+          <div v-else-if="tab === 'license'" class="setting-section">
+            <div class="section-title">当前授权状态
+              <span class="desc">对接激活码管理系统 · 一机一码</span>
+            </div>
+            <div class="block" v-if="lic">
+              <div class="row-flex" style="gap:18px;align-items:flex-start">
+                <div style="flex:1;min-width:220px">
+                  <p class="note">状态：
+                    <b :style="{ color: lic.activated ? 'var(--green)' : 'var(--red)' }">
+                      {{ lic.activated ? (lic.inTrial ? `试用中（剩 ${lic.trial?.daysLeft ?? '—'} 天）` : (lic.offline ? '已授权（离线临时）' : '已授权')) : '未激活 / 已失效' }}
+                    </b>
+                  </p>
+                  <p class="note mt8">套餐：{{ lic.inTrial ? '试用' : (lic.license?.planLabel || '—') }}</p>
+                  <p class="note mt8">激活码：{{ lic.license?.code || '—' }}</p>
+                  <p class="note mt8">到期时间：{{ lic.inTrial ? (fmtLicTime(lic.trial?.endsAt) || '—') : fmtLicTime(lic.license?.expiresAt) }}</p>
+                  <p class="note mt8">机器码：<span style="color:var(--cyan);word-break:break-all">{{ lic.machineId }}</span></p>
+                  <p v-if="lic.message" class="note mt8">{{ lic.message }}</p>
+                  <div class="row-flex mt12">
+                    <button class="btn primary sm" :disabled="licBusy" @click="loadLicense">{{ licBusy ? '校验中…' : '刷新校验' }}</button>
+                    <button class="btn sm" @click="emit('open-license')">重新输入激活码</button>
+                  </div>
+                </div>
+                <div class="license-qr" title="扫码添加客服 · 体验 / 购买">
+                  <img :src="WECHAT_QR" alt="客服微信" />
+                </div>
+              </div>
+            </div>
+            <div v-else class="block note">{{ licBusy ? '正在读取授权…' : '暂无授权信息' }}</div>
+          </div>
         </div>
       </div>
       <div class="modal-foot">
         <button class="btn ghost" @click="requestClose">关闭</button>
-        <button v-if="tab !== 'password' && tab !== 'data' && tab !== 'service'" class="btn primary" :disabled="busy" @click="save">{{ busy ? '保存中…' : '保存设置' }}</button>
+        <button v-if="tab !== 'password' && tab !== 'data' && tab !== 'service' && tab !== 'license'" class="btn primary" :disabled="busy" @click="save">{{ busy ? '保存中…' : '保存设置' }}</button>
       </div>
     </div>
 
