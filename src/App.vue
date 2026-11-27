@@ -463,7 +463,7 @@ async function onDataCleared() {
           <span class="divider"></span>
           <label class="field-inline">方向<el-select v-model="direction" size="small" class="filter-select"><el-option v-for="d in ['全部', ...DIRECTIONS]" :key="d" :label="d" :value="d" /></el-select></label>
           <label class="field-inline">状态<el-select v-model="status" size="small" class="filter-select"><el-option v-for="s in ['全部', ...STATUSES]" :key="s" :label="s" :value="s" /></el-select></label>
-          <label class="field-inline">项目<el-select v-model="projectFilter" size="small" class="filter-select filter-select-project" filterable><el-option label="全部" value="全部" /><el-option v-for="p in projects" :key="p.id" :label="p.name" :value="p.id" /></el-select></label>
+          <label class="field-inline">项目<el-select v-model="projectFilter" size="small" class="filter-select filter-select-project"><el-option label="全部" value="全部" /><el-option v-for="p in projects" :key="p.id" :label="p.name" :value="p.id" /></el-select></label>
           <el-checkbox v-model="groupByProject" size="small" class="filter-check">按项目分组</el-checkbox>
           <el-checkbox v-model="showArchived" size="small" class="filter-check">含归档</el-checkbox>
           <span class="spacer"></span>

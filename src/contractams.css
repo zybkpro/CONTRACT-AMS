@@ -300,44 +300,78 @@
 .current-account b { color: var(--text-strong); font-weight: 600; }
 .user-panel { flex: 1; overflow: auto; min-height: 0; }
 
-/* ---------- Element Plus 控件（台账筛选栏）深色主题适配 ---------- */
-/* 只覆盖主色，其余交给 element-plus/theme-chalk/dark/css-vars.css（html.dark 生效）。
-   注意：不要在 :root 里重定义背景/文字变量，否则会覆盖 EP 的 dark 变量导致下拉面板变浅色。 */
+/* ---------- 台账筛选栏控件：Element Plus 组件深度改成与全局手写控件一致的外观 ----------
+   目标样式参考 .btn / select：30px 高、var(--input) 底、蓝边 rgba(90,160,235,.3)、圆角 5px、
+   hover/focus 青色发光。只改外观，保留 EP 的交互（下拉面板、可搜索）。 */
 html.dark {
   --el-color-primary: #3fd3ff;
   --el-color-primary-light-3: #1a9fc4;
-  --el-color-primary-light-5: #15789b;
-  --el-color-primary-light-7: #10526d;
-  --el-color-primary-light-9: #0a3346;
-  --el-color-primary-dark-2: #63dcff;
   --el-border-radius-base: 5px;
 }
 .filter-select { width: 78px; }
 .filter-select-project { width: 112px; }
+
+/* —— 下拉框本体：对齐原生 select —— */
 .filter-select .el-select__wrapper,
 .filter-select-project .el-select__wrapper {
-  min-height: 26px; background: rgba(10, 40, 74, .7); box-shadow: 0 0 0 1px var(--line) inset;
-  border-radius: 4px;
+  min-height: 30px; padding: 0 9px;
+  background: var(--input) !important;
+  border: 1px solid rgba(90, 160, 235, .3) !important;
+  border-radius: 5px !important;
+  box-shadow: none !important;
+  transition: border-color .16s, box-shadow .16s;
+}
+.filter-select .el-select__wrapper:hover,
+.filter-select-project .el-select__wrapper:hover {
+  border-color: var(--cyan) !important;
 }
 .filter-select .el-select__wrapper.is-focused,
-.filter-select-project .el-select__wrapper.is-focused { box-shadow: 0 0 0 1px var(--cyan) inset; }
-.filter-select .el-select__selected-item,
-.filter-select-project .el-select__selected-item { font-size: 12px; }
-.filter-check { margin-right: 6px; }
-.filter-check .el-checkbox__label { color: var(--muted); font-size: 12px; }
-.filter-check.is-checked .el-checkbox__label { color: var(--text-strong); }
-/* 下拉面板（teleport 到 body）：深色背景 + 亮色文字（需覆盖 is-light 外层与 inner 内层） */
-.el-select__popper.el-popper, .el-popper.is-light.el-select__popper {
-  background: #10294a !important;
-  border: 1px solid var(--line) !important;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .45) !important;
+.filter-select-project .el-select__wrapper.is-focused {
+  border-color: var(--cyan) !important;
+  box-shadow: 0 0 0 2px rgba(63, 211, 255, .14) !important;
 }
-.el-select__popper .el-popper__inner, .el-popper.is-light.el-select__popper > .el-popper__inner { background: transparent !important; }
-.el-select__popper .el-popper__arrow::before { background: #10294a !important; border-color: var(--line) !important; }
+.filter-select .el-select__selected-item,
+.filter-select-project .el-select__selected-item,
+.filter-select .el-select__placeholder,
+.filter-select-project .el-select__placeholder {
+  color: var(--text-strong) !important;
+  font-size: 12px;
+}
+.filter-select .el-select__caret,
+.filter-select-project .el-select__caret { color: var(--muted); }
+
+/* —— 下拉面板：对齐原生 select option 的简洁深色列表，去掉 EP 圆角/阴影/箭头 —— */
+.el-select__popper.el-popper, .el-popper.is-light.el-select__popper {
+  background: #0a2340 !important;
+  border: 1px solid rgba(90, 160, 235, .3) !important;
+  border-radius: 5px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35) !important;
+}
+.el-select__popper .el-popper__inner,
+.el-popper.is-light.el-select__popper > .el-popper__inner { background: transparent !important; border: 0 !important; }
+.el-select__popper .el-popper__arrow { display: none !important; }
 .el-select-dropdown { background: transparent !important; padding: 4px !important; }
-.el-select-dropdown__item { color: var(--text-strong); height: 28px; line-height: 28px; }
+.el-select-dropdown__item { color: var(--text-strong); height: 28px; line-height: 28px; border-radius: 4px; }
 .el-select-dropdown__item.is-hovering { background: rgba(63, 211, 255, .12); }
-.el-select-dropdown__item.is-selected { color: var(--cyan); font-weight: 600; background: rgba(63, 211, 255, .08); }
+.el-select-dropdown__item.is-selected { color: var(--cyan); font-weight: 600; }
+
+/* —— 复选框：对齐原生 checkbox（accent 青色）+ 简洁文字 —— */
+.filter-check { margin-right: 6px; height: 30px; }
+.filter-check .el-checkbox__input { vertical-align: middle; }
+.filter-check .el-checkbox__inner {
+  width: 14px; height: 14px; border-radius: 3px;
+  background: var(--input) !important;
+  border: 1px solid rgba(90, 160, 235, .45) !important;
+}
+.filter-check .el-checkbox__inner:hover { border-color: var(--cyan) !important; }
+.filter-check.is-checked .el-checkbox__inner,
+.filter-check .el-checkbox__input.is-checked .el-checkbox__inner {
+  background: var(--cyan) !important;
+  border-color: var(--cyan) !important;
+}
+.filter-check .el-checkbox__inner::after { border-color: #06263c !important; }
+.filter-check .el-checkbox__label { color: var(--muted); font-size: 12px; padding-left: 6px; }
+.filter-check.is-checked .el-checkbox__label { color: var(--text-strong); }
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 1200px) {
