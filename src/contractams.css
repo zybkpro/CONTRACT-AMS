@@ -181,19 +181,50 @@
 .entity-panel { flex: 1; overflow: auto; min-height: 0; }
 .panel-toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
 .panel-toolbar .inline-input { width: 260px; }
-.entity-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
-.entity-card { background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 14px; }
-.ec-title { color: var(--text-strong); font-size: 15px; font-weight: 700; }
+.entity-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: stretch; }
+.entity-card {
+  background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--radius);
+  padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 10px; height: 100%; box-sizing: border-box;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.entity-card:hover { border-color: rgba(63, 211, 255, .4); box-shadow: 0 4px 18px rgba(0, 0, 0, .22); }
+.ec-head { min-width: 0; border-left: 3px solid var(--cyan); padding-left: 10px; }
+.ec-title { color: var(--text-strong); font-size: 15px; font-weight: 700; line-height: 1.35; }
 .ec-meta { color: var(--muted); font-size: 12px; margin-top: 4px; }
-.ec-stats { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0; }
+.ec-stats { display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .ec-stats > div { display: flex; flex-direction: column; gap: 2px; }
-.ec-stats label { color: var(--muted); font-size: 11px; }
-.ec-stats b { color: var(--cyan); font-size: 14px; }
-.ec-stats b.green { color: var(--green); } .ec-stats b.amber { color: var(--amber); }
-.ec-stats b.red { color: var(--red); } .ec-stats b.cyan { color: var(--cyan); }
-.ec-fields { color: var(--muted); font-size: 11.5px; margin: 4px 0; }
-.ec-contracts { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
-.ec-foot { margin-top: 10px; display: flex; gap: 8px; }
+.ec-stats label, .ec-fund label { color: var(--muted); font-size: 11px; }
+.ec-stats b, .ec-fund b { color: var(--cyan); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.ec-stats b.green, .ec-fund b.green { color: var(--green); }
+.ec-stats b.amber, .ec-fund b.amber { color: var(--amber); }
+.ec-stats b.red, .ec-fund b.red { color: var(--red); }
+.ec-stats b.cyan, .ec-fund b.cyan { color: var(--cyan); }
+.ec-fund { display: flex; flex-direction: column; gap: 8px; }
+.ec-fund-top { display: grid; grid-template-columns: auto auto 1fr; gap: 10px 16px; align-items: end; }
+.ec-fund-top > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ec-fund-top .ec-dates { justify-content: flex-end; color: var(--muted); font-size: 11.5px; text-align: right; padding-bottom: 2px; }
+.ec-fund-grid { display: flex; flex-direction: column; gap: 6px; }
+.ec-fund-group {
+  padding: 8px 10px; border-radius: 6px; border: 1px solid var(--line-soft);
+  background: rgba(4, 20, 42, .35);
+}
+.ec-fund-group.in { border-color: rgba(63, 211, 255, .22); }
+.ec-fund-group.out { border-color: rgba(255, 107, 107, .22); }
+.ec-fund-label {
+  font-size: 11px; font-weight: 600; letter-spacing: .5px; margin-bottom: 6px;
+  color: var(--muted);
+}
+.ec-fund-group.in .ec-fund-label { color: var(--cyan); }
+.ec-fund-group.out .ec-fund-label { color: var(--red); }
+.ec-fund-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ec-fund-row > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ec-fields { color: var(--muted); font-size: 11.5px; }
+.ec-contracts { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line-soft); display: flex; flex-direction: column; gap: 8px; }
+.ec-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.ec-quick-links { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.ec-foot { display: flex; gap: 8px; padding-top: 2px; }
+/* 卡片内是文字按钮，覆盖操作列图标按钮的 24px 固定宽度，避免文字竖排 */
+.ec-foot .mini-btn { width: auto; min-width: 48px; padding: 0 10px; }
 
 /* ---------- 设置 ---------- */
 .settings-layout { display: grid; grid-template-columns: 150px 1fr; flex: 1; min-height: 0; overflow: hidden; }
