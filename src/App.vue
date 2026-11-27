@@ -461,11 +461,11 @@ async function onDataCleared() {
           <button class="btn" @click="doExportLogs">日志导出</button>
           <button v-if="isAdmin" class="btn" @click="showRecycle = true">回收站</button>
           <span class="divider"></span>
-          <label class="field-inline">方向<select v-model="direction"><option>全部</option><option v-for="d in DIRECTIONS" :key="d">{{ d }}</option></select></label>
-          <label class="field-inline">状态<select v-model="status"><option>全部</option><option v-for="s in STATUSES" :key="s">{{ s }}</option></select></label>
-          <label class="field-inline">项目<select v-model="projectFilter"><option value="全部">全部</option><option v-for="p in projects" :key="p.id" :value="p.id">{{ p.name }}</option></select></label>
-          <label class="field-inline checkbox"><input v-model="groupByProject" type="checkbox" /> 按项目分组</label>
-          <label class="field-inline checkbox"><input v-model="showArchived" type="checkbox" /> 含归档</label>
+          <label class="field-inline">方向<el-select v-model="direction" size="small" class="filter-select"><el-option v-for="d in ['全部', ...DIRECTIONS]" :key="d" :label="d" :value="d" /></el-select></label>
+          <label class="field-inline">状态<el-select v-model="status" size="small" class="filter-select"><el-option v-for="s in ['全部', ...STATUSES]" :key="s" :label="s" :value="s" /></el-select></label>
+          <label class="field-inline">项目<el-select v-model="projectFilter" size="small" class="filter-select filter-select-project" filterable><el-option label="全部" value="全部" /><el-option v-for="p in projects" :key="p.id" :label="p.name" :value="p.id" /></el-select></label>
+          <el-checkbox v-model="groupByProject" size="small" class="filter-check">按项目分组</el-checkbox>
+          <el-checkbox v-model="showArchived" size="small" class="filter-check">含归档</el-checkbox>
           <span class="spacer"></span>
           <input v-model="keyword" class="search-input" type="text" placeholder="编号 / 名称 / 相对方 / 负责人…" @keyup.enter="() => {}" />
           <button class="btn btn-ghost" @click="resetFilter">重置</button>

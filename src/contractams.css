@@ -300,6 +300,45 @@
 .current-account b { color: var(--text-strong); font-weight: 600; }
 .user-panel { flex: 1; overflow: auto; min-height: 0; }
 
+/* ---------- Element Plus 控件（台账筛选栏）深色主题适配 ---------- */
+/* 只覆盖主色，其余交给 element-plus/theme-chalk/dark/css-vars.css（html.dark 生效）。
+   注意：不要在 :root 里重定义背景/文字变量，否则会覆盖 EP 的 dark 变量导致下拉面板变浅色。 */
+html.dark {
+  --el-color-primary: #3fd3ff;
+  --el-color-primary-light-3: #1a9fc4;
+  --el-color-primary-light-5: #15789b;
+  --el-color-primary-light-7: #10526d;
+  --el-color-primary-light-9: #0a3346;
+  --el-color-primary-dark-2: #63dcff;
+  --el-border-radius-base: 5px;
+}
+.filter-select { width: 78px; }
+.filter-select-project { width: 112px; }
+.filter-select .el-select__wrapper,
+.filter-select-project .el-select__wrapper {
+  min-height: 26px; background: rgba(10, 40, 74, .7); box-shadow: 0 0 0 1px var(--line) inset;
+  border-radius: 4px;
+}
+.filter-select .el-select__wrapper.is-focused,
+.filter-select-project .el-select__wrapper.is-focused { box-shadow: 0 0 0 1px var(--cyan) inset; }
+.filter-select .el-select__selected-item,
+.filter-select-project .el-select__selected-item { font-size: 12px; }
+.filter-check { margin-right: 6px; }
+.filter-check .el-checkbox__label { color: var(--muted); font-size: 12px; }
+.filter-check.is-checked .el-checkbox__label { color: var(--text-strong); }
+/* 下拉面板（teleport 到 body）：深色背景 + 亮色文字（需覆盖 is-light 外层与 inner 内层） */
+.el-select__popper.el-popper, .el-popper.is-light.el-select__popper {
+  background: #10294a !important;
+  border: 1px solid var(--line) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .45) !important;
+}
+.el-select__popper .el-popper__inner, .el-popper.is-light.el-select__popper > .el-popper__inner { background: transparent !important; }
+.el-select__popper .el-popper__arrow::before { background: #10294a !important; border-color: var(--line) !important; }
+.el-select-dropdown { background: transparent !important; padding: 4px !important; }
+.el-select-dropdown__item { color: var(--text-strong); height: 28px; line-height: 28px; }
+.el-select-dropdown__item.is-hovering { background: rgba(63, 211, 255, .12); }
+.el-select-dropdown__item.is-selected { color: var(--cyan); font-weight: 600; background: rgba(63, 211, 255, .08); }
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 1200px) {
   .kpi-strip { grid-template-columns: repeat(4, 1fr); }
